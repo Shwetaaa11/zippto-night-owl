@@ -1,0 +1,3 @@
+Zippto lost ₹21.52 per night order across 896 store-nights. Bengaluru came closest to covering its shift costs.
+Free delivery raised night orders per assigned user by 14.855% but cut pre-store contribution by ₹12.48 per user.
+Explore 12 verified SQL answers, weekly experiment effects, a four-week forecast and break-even scenarios in Streamlit.

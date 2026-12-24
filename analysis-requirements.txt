@@ -1,0 +1,6 @@
+-r requirements.txt
+statsmodels==0.14.6
+scipy==1.16.3
+pytest==9.0.2
+reportlab==4.4.7
+pypdf==6.4.2

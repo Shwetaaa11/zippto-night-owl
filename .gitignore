@@ -1,0 +1,16 @@
+data/
+*.zip
+*.duckdb*
+*.parquet
+!outputs/cube.parquet
+!outputs/buyers.parquet
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.env*
+.streamlit/secrets.toml
+*.log
+*.pem
+*.key
+*.html
