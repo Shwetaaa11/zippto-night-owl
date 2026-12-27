@@ -1,11 +1,12 @@
 """Zippto Night Owl. Public app reads aggregates only."""
 
-import streamlit as st
+import numpy as np
+import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-import pandas as pd
-import numpy as np
-from src.metrics import csv, cube, scope, summarize, scenario, capacity, repeat, OUT
+import streamlit as st
+
+from src.metrics import OUT, capacity, csv, cube, repeat, scenario, scope, summarize
 from src.qa import SAMPLES, ask
 
 st.set_page_config(page_title="Night Owl | Zippto", layout="wide", page_icon="🌙")
@@ -40,11 +41,11 @@ def chart(fig, h=300):
     fig.update_layout(
         template="plotly_white",
         height=h,
-        margin=dict(l=12, r=15, t=20, b=12),
-        font=dict(color=navy, size=12),
+        margin={"l": 12, "r": 15, "t": 20, "b": 12},
+        font={"color": navy, "size": 12},
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        legend=dict(orientation="h", y=-0.22),
+        legend={"orientation": "h", "y": -0.22},
         colorway=[teal, navy, red, amber],
     )
     fig.update_yaxes(gridcolor="#DCE6EE")
@@ -71,12 +72,83 @@ def table(x):
         "p": "p-value",
         "ever": "Night buyer",
     }
-    display = x.round(4).rename(
-        columns=lambda k: labels.get(k, k.replace("_", " ").capitalize())
+    labels.update(
+        paid="All paid",
+        free="All free" if "paid" in x else "Free",
+        paid_low="Paid 95% low",
+        paid_high="Paid 95% high",
+        paid_unit="Paid CM / order",
     )
-    if "p-value" in display:
-        display["p-value"] = x.p.map(lambda v: f"{v:.3g}")
-    st.dataframe(display, hide_index=True, width="stretch")
+    financial = {
+        "unit_cm",
+        "net_gmv",
+        "gmv",
+        "cm",
+        "aov",
+        "required",
+        "per_order",
+        "cost",
+        "projected_cm",
+        "refunded",
+        "discount",
+        "delivery_fee",
+        "revenue",
+        "rider",
+        "pack",
+        "variable_cm",
+        "fixed",
+        "idle",
+        "unit_var",
+        "cm_per_order",
+        "fixed_per_order",
+        "variable_cost",
+        "before_store",
+        "store_cost",
+        "margin",
+        "observed",
+        "paid",
+        "paid_low",
+        "paid_high",
+        "paid_unit",
+        "saving",
+    }
+    if "paid" in x:
+        financial.add("free")
+    display = x.copy()
+    for key in x.select_dtypes(include="number"):
+        if key in financial:
+            display[key] = x[key].map(money)
+        elif key in ("p", "bonferroni_p"):
+            display[key] = x[key].map(lambda v: f"{v:.3g}")
+        else:
+            decimals = (
+                3
+                if key
+                in (
+                    "difference",
+                    "low",
+                    "high",
+                    "control",
+                    "free",
+                    "smd",
+                    "lift_pct",
+                    "pct",
+                    "growth_pct",
+                )
+                else (0 if x[key].dropna().mod(1).eq(0).all() else 2)
+            )
+            display[key] = x[key].map(
+                lambda v, decimals=decimals: (
+                    f"{v:,.{decimals}f}" if pd.notna(v) else "—"
+                )
+            )
+    st.dataframe(
+        display.rename(
+            columns=lambda k: labels.get(k, k.replace("_", " ").capitalize())
+        ),
+        hide_index=True,
+        width="stretch",
+    )
 
 
 def cards(items):
@@ -85,7 +157,7 @@ def cards(items):
 
 
 def money(v):
-    return f"₹{v:,.2f}" if pd.notna(v) else "—"
+    return ("-" if v < 0 else "") + f"₹{abs(v):,.2f}" if pd.notna(v) else "—"
 
 
 def pct(v):
@@ -98,8 +170,8 @@ def line(df, x, y, label, color=teal):
         y=df[y],
         mode="lines+markers",
         name=label,
-        line=dict(color=color, width=2.5),
-        marker=dict(size=5),
+        line={"color": color, "width": 2.5},
+        marker={"size": 5},
     )
 
 
@@ -108,7 +180,7 @@ def interval(df, label):
         go.Scatter(
             x=df[label],
             y=df.difference,
-            error_y=dict(type="data", array=df.high - df.difference),
+            error_y={"type": "data", "array": df.high - df.difference},
             mode="markers+lines",
             line_color=teal,
         )
@@ -151,6 +223,7 @@ if idx < 2:
         return st.selectbox(
             label,
             [None] + list(values),
+            index=1 if label == "Period" else 0,
             format_func=lambda x: "All" if x is None else str(x),
         )
 
@@ -172,14 +245,14 @@ if idx < 2:
         st.caption(
             "Choose a city for store detail. W1 begins 28 Sep. End hours are exclusive."
         )
-    filters = dict(
-        city=city,
-        store_id=store,
-        band=band,
-        night=None if period is None else period == "Night",
-        wk=wk,
-        arm=arm,
-    )
+    filters = {
+        "city": city,
+        "store_id": store,
+        "band": band,
+        "night": None if period is None else period == "Night",
+        "wk": wk,
+        "arm": arm,
+    }
     x = scope(data, filters)
     st.caption(
         "  ·  ".join(
@@ -193,6 +266,10 @@ if idx < 2:
             ]
         )
     )
+    if arm or band:
+        st.warning(
+            "Allocated share of observed store costs. A filtered arm or hour cannot estimate a policy change. See the full eight-week replay in Unit economics."
+        )
     if x.empty:
         st.info(
             "No deliveries or allocated costs for this selection. Try another store or period."
@@ -222,8 +299,9 @@ if idx < 2:
         )
         night = read("periods").iloc[0]
         itt = read("effects")
+        policy = read("city_policy").iloc[-1]
         st.info(
-            f"Network decision · Pause broad waivers. Night CM is {money(night.cm / night.n)} per order. Free delivery raised frequency {itt.lift_pct.iloc[0]:.1f}% but reduced pre-store CM by ₹{abs(itt.difference.iloc[3]):.2f} per assigned user."
+            f"Network decision · End the blanket waiver. At ₹25, estimated eight-week savings are {money(policy.saving)}, leaving {money(policy.paid)}. Night CM is {money(night.cm / night.n)} per order. Free delivery raised frequency {itt.lift_pct.iloc[0]:.1f}% but reduced pre-store CM by ₹{abs(itt.difference.iloc[3]):.2f} per assigned user."
         )
         trends = summarize(x, ["wk", "night"])
         a, b = st.columns(2)
@@ -303,9 +381,9 @@ if idx < 2:
                             -s.fixed / s.n,
                             0,
                         ],
-                        increasing=dict(marker_color=teal),
-                        decreasing=dict(marker_color=red),
-                        totals=dict(marker_color=navy),
+                        increasing={"marker_color": teal},
+                        decreasing={"marker_color": red},
+                        totals={"marker_color": navy},
                     )
                 )
             )
@@ -313,32 +391,71 @@ if idx < 2:
                 "¹ Goods and discounts enter at 22%. Refunds reduce net GMV separately."
             )
         with b:
-            st.subheader("Hourly CM per order · ₹")
-            mat = summarize(x, ["city", "hr"]).pivot(
-                index="city", columns="hr", values="unit_cm"
+            coarse = bool(wk or arm)
+            key = "band" if coarse else "hr"
+            detail = (
+                x
+                if coarse
+                else scope(
+                    read("hourly"),
+                    {k: v for k, v in filters.items() if k not in ("wk", "arm")},
+                )
             )
-            mat.columns = [f"{int(h):02}" for h in mat.columns]
+            st.subheader(("Hour band" if coarse else "Hourly") + " CM per order · ₹")
+            mat = summarize(detail, ["city", key]).pivot(
+                index="city", columns=key, values="unit_cm"
+            )
+            if not coarse:
+                mat.columns = [f"{int(h):02}" for h in mat.columns]
             chart(
                 px.imshow(
                     mat,
                     aspect="auto",
                     color_continuous_scale=[red, "#FFFAF1", teal],
                     color_continuous_midpoint=0,
-                    labels=dict(x="Hour IST", y="", color="₹"),
+                    labels={"x": "Hour IST", "y": "", "color": "₹"},
                     text_auto=".1f" if len(mat.columns) < 9 else False,
                 )
             )
             st.caption(
-                "Only hours with activity appear. Store cost is allocated across the full store-night before filtering."
+                "Week or arm selections use hour bands to avoid single-order cells. Store cost is allocated across the full store-night before filtering."
             )
+        st.subheader("What if everyone paid ₹25? · Full network")
+        st.caption(
+            "All cities and eight weeks, independent of sidebar selections. We scale each arm’s contribution per assigned customer to its city population and deduct the full schedule once. Demand follows each arm including early behaviour. Capacity, costs and spillovers are assumed unchanged."
+        )
+        policy = read("city_policy")
+        table(
+            policy[
+                [
+                    "city",
+                    "observed",
+                    "paid",
+                    "free",
+                    "saving",
+                    "paid_unit",
+                    "paid_low",
+                    "paid_high",
+                ]
+            ]
+        )
+        st.caption(
+            "Paid limits use 4,000 customer bootstrap draws within each city’s control group. Keep Bengaluru paid. Trial Mumbai for four weeks and require nonnegative CM every week. Check avoidable costs before consolidating Gurugram or Hyderabad."
+        )
+        st.download_button(
+            "Export city policy estimates",
+            policy.to_csv(index=False),
+            "city_policy.csv",
+            "text/csv",
+        )
         st.subheader("Store detail · allocated P&L")
         table(summarize(x, "store_id").sort_values("unit_cm"))
         st.subheader("Night break-even · whole store-nights")
         st.caption(
             "City, store and week apply here. Both groups and all four night hours share the schedule."
         )
-        full = scope(data, dict(city=city, store_id=store, wk=wk))
-        cal = scope(read("capacity"), dict(city=city, store_id=store, wk=wk))
+        full = scope(data, {"city": city, "store_id": store, "wk": wk})
+        cal = scope(read("capacity"), {"city": city, "store_id": store, "wk": wk})
         z = summarize(full[full.night], "store_id").merge(
             cal.groupby("store_id", as_index=False)[
                 ["eligible", "empty", "cost"]
@@ -394,7 +511,7 @@ elif idx == 2:
                     line(week, "wk", "control", "Control", navy),
                     line(week, "wk", "free", "Free delivery"),
                 ]
-            )
+            ).update_yaxes(rangemode="tozero")
         )
     with b:
         st.subheader("Difference by week · 95% CI")
@@ -402,6 +519,10 @@ elif idx == 2:
     t = read("novelty").iloc[0]
     st.info(
         f"Frequency effect, weeks 5–8 minus 1–4: {t.difference:+.4f} per user/week [{t.low:.4f}, {t.high:.4f}]. Eight weeks cannot establish habit."
+    )
+    lifts = read("weekly").query("metric=='Night orders / user'").lift_pct
+    st.caption(
+        f"Order lift fell from {lifts.iloc[0]:.1f}% to {lifts.iloc[-1]:.3f}%. A single week cannot establish permanence. Across ten outcomes, the Bonferroni threshold is 0.005. All-day variable CM (p = {e.p.iloc[8]:.3f}) is suggestive. Night variable CM remains significant."
     )
     table(week)
     st.subheader("Eight-week effects")
@@ -412,6 +533,9 @@ elif idx == 2:
     with st.expander("Integrity, balance and interval checks"):
         st.write(
             f"SRM p = {d.srm_p:.3f} against 50:50. Largest absolute standardized difference {d.max_abs_smd:.3f}. {int(d.zero_post):,} users placed no post orders. Frequency bootstrap interval [{d.bootstrap_low:.4f}, {d.bootstrap_high:.4f}]."
+        )
+        st.caption(
+            "Tenure differs slightly (absolute standardized difference 0.026). See pre-launch checks below."
         )
         table(read("balance"))
         table(read("fees"))
@@ -432,6 +556,10 @@ elif idx == 3:
     st.write(
         f"Adjusted buyer association {d.adjusted_association:+.3f} [{d.assoc_low:.3f}, {d.assoc_high:.3f}]. Selection remains. The randomized waiver effect on day orders spans {e.low:+.3f} to {e.high:+.3f} per user."
     )
+    g = read("day_stores").iloc[0]
+    st.caption(
+        f"Night buying occurs after assignment. Treat the regression as descriptive. Mean store-level daytime growth was {g.enabled_pct:.2f}% at 16 enabled stores versus {g.others_pct:.2f}% at 12 others. Gap {g.gap_pp:+.2f} points [95% Welch {g.low:.2f}, {g.high:.2f}]. Store selection was observational."
+    )
     st.subheader("Share active by first night purchase week · %")
     cohort = read("cohorts").pivot(index="start_wk", columns="wk", values="return_pct")
     chart(
@@ -439,7 +567,7 @@ elif idx == 3:
             cohort,
             text_auto=".0f",
             color_continuous_scale=["#E3F3F1", teal],
-            labels=dict(y="First week", x="Activity week"),
+            labels={"y": "First week", "x": "Activity week"},
             aspect="auto",
         )
     )
@@ -495,6 +623,14 @@ elif idx == 4:
         "Shading uses the 90th percentile absolute daily backtest error. Three overlapping origins give limited evidence. Keep the same service and waiver mix."
     )
     with st.expander("Model comparison and daily forecast"):
+        st.caption(
+            "Model choice and scores share overlapping folds without a holdout. City winners vary. Shading has no verified coverage. Below are 14-day MAEs after days 28, 35 and 42 as a sensitivity check."
+        )
+        table(
+            area(read("forecast_sensitivity"))
+            .pivot(index="origin", columns="model", values="mae")
+            .reset_index()
+        )
         table(sc)
         table(fc)
         st.download_button(
@@ -543,13 +679,16 @@ elif idx == 5:
         "answers.csv",
         "text/csv",
     )
+    st.caption(
+        "Step 0 · Run sql/cleaning.sql then sql/economics.sql. The orders table holds cleaned deliveries. The observed calendar has zero empty nights."
+    )
     for i in ans.itertuples():
         with st.expander(f"Q{i.number:02}   ·   {i.answer}"):
             st.markdown(i.question)
             st.write(f"{i.definition} · {i.unit} · {i.window}")
             st.code(i.sql, language="sql")
             st.caption(
-                f"Independent Python {i.status} · {i.python} · {i.interpretation}"
+                f"Second Python implementation {i.status} · {i.python} · {i.interpretation}"
             )
     st.subheader("Cleaning reconciliation")
     table(au[au.before > au.after][["issue", "before", "affected", "after"]])
