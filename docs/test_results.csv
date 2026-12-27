@@ -1,0 +1,74 @@
+test,expected,actual,status,evidence
+test_answer[1],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_answer[2],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_answer[3],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_answer[4],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_answer[5],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_answer[6],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_answer[7],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_answer[8],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_answer[9],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_answer[10],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_answer[11],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_answer[12],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_clock[2026-09-27 23:59:59-False-False],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_clock[2026-09-28 00:00:00-True-True],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_clock[2026-09-28 03:59:59-True-True],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_clock[2026-09-28 04:00:00-False-True],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_clock[2026-09-27T18:29:59Z-False-False],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_clock[2026-09-27T18:30:00Z-True-True],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_clock[2026-09-27T22:30:00Z-False-True],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_clock[bad-None-None],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_dedup,all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_geo,all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_refund,all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_schedule,all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_idle_fixture,all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_filters,all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_scenario,all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_itt,all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_forecast,all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_questions[0],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_questions[1],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_questions[2],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_questions[3],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_questions[4],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_questions[5],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_questions[6],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_questions[7],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_reject[DROP TABLE sales],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_reject[select * from sales],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_reject[read secrets],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_reject[why],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_reject[weather tomorrow],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_reject[day repeat rate],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_reject[weekly profit],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_reject[experiment conversion lift],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_reject[experiment],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_reject[city margin and weekly growth],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_reject[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx],all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_policy_from_raw_assignments,all assertions met,no failure or skip,PASS,tests/test_analysis.py
+test_filters,all assertions met,no failure or skip,PASS,tests/test_dashboard.py
+test_all_pages,all assertions met,no failure or skip,PASS,tests/test_dashboard.py
+test_rendered_artifacts,all assertions met,no failure or skip,PASS,tests/test_report.py
+test_out_of_scope[Night repeat rate in Delhi?],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[Night repeat rate before launch?],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[Experiment lift in Pune],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[Experiment lift in week two?],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[Night on-time for Kolkata?],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[What is the night repeat rate in Delhi?],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[Mumbai night repeat rate],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[Experiment lift in W2],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[Night repeat rate for control],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[Night on time in September],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[What is the night repeat rate in the last month?],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[Best night contribution margin city before launch],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[Night repeat rate excluding Mumbai],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[AOV for day 5],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_out_of_scope[Night repeat rate or experiment lift],all assertions met,no failure or skip,PASS,tests/test_review.py
+test_direction_and_supported_metrics,all assertions met,no failure or skip,PASS,tests/test_review.py
+test_replay_from_release_values,all assertions met,no failure or skip,PASS,tests/test_review.py
+test_decisions_and_robustness,all assertions met,no failure or skip,PASS,tests/test_review.py
+test_release_grains,all assertions met,no failure or skip,PASS,tests/test_review.py
+test_memo_and_setup,all assertions met,no failure or skip,PASS,tests/test_review.py
+test_opening_and_allocation,all assertions met,no failure or skip,PASS,tests/test_review.py
