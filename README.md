@@ -2,7 +2,7 @@
 
 **Keep Bengaluru at ₹25 and test Mumbai for four paid weeks.** The network lost ₹631,513 on 29,343 night deliveries. If every city had followed its paid control group for eight weeks, the estimated loss falls to ₹368,029. Bengaluru moves to +₹75,430. Mumbai reaches −₹6,086 with uncertainty spanning zero. Require nonnegative contribution after shifts every week. In Gurugram and Hyderabad, price avoidable shifts before consolidating.
 
-[Decision memo](reports/CFO_memo.pdf) · [Report with setup and SQL](reports/Night_Owl.pdf) · [12 verified answers](outputs/answers.md) · [City replay](outputs/city_policy.csv) · [Methods](docs/METHODS.md) · [Checks](QA_REPORT.md) · [AI log](AI_USAGE_LOG.md)
+[Open live dashboard](https://zippto-night-owl-shwetaaa11.streamlit.app/) · [Decision memo](reports/CFO_memo.pdf) · [Report with setup and SQL](reports/Night_Owl.pdf) · [12 verified answers](outputs/answers.md) · [City replay](outputs/city_policy.csv) · [Methods](docs/METHODS.md) · [Checks](QA_REPORT.md) · [AI log](AI_USAGE_LOG.md)
 
 Night delivery lost ₹21.52 per order in the observed mix. Free delivery raised orders per assigned user by 14.855% but cut pre-store night contribution by ₹12.48 per user. Weekly lift fell from 36.57% to −0.03%. The last week alone cannot establish lasting behaviour. The replay assumes stable costs, capacity and behaviour, including early uptake.
 

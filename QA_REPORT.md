@@ -21,8 +21,16 @@
 | Published data design | Minimum seven orders in filterable sales cells, seven buyers per buyer group and 30 orders per pooled hourly cell. Totals reconcile. | PASS, test_release_grains |
 | Scope | Negative amounts display with the sign before the currency symbol. Night opens at 29,343 deliveries and −₹21.52. Arm selections disclose allocation. | PASS, test_opening_and_allocation |
 
-## Scope of verification
+## Public dashboard checks
 
-These results cover the local build. They do not certify hosting availability, physical-device performance or the entrant's oral defense. The supplied files have no explicit raw redistribution grant. Raw data and individual histories are excluded. See [methods](docs/METHODS.md) for the aggregation rules. No private review materials are required.
+On 27 December 2026, two fresh Chrome sessions reached the [live dashboard](https://zippto-night-owl-shwetaaa11.streamlit.app/) without sign-in. Time to first overview was 22.74 and 11.50 seconds. These are individual observations, not a service guarantee. The checks used the hosted Streamlit frame. The supplied scripts/browser_check.py targets direct local servers.
 
-Run the README stages to reproduce the tests. [Per-test evidence](docs/test_results.csv) and [browser log](docs/browser_run.txt) record the local checks.
+- All seven pages loaded. Plotly rendered on the five chart pages. The opening figures were 29,343 deliveries, −₹21.52 CM per order and 85.72% repeat.
+- Hyderabad → SHYD01 → 00–02 IST → week 2 → control yielded 5,061 → 1,263 → 908 → 116 → 57 orders. The allocation disclosure and a no-delivery selection both appeared.
+- CSV comparisons passed for the 12 answers with SQL, five city policy rows including network, 28 network forecasts and 512 selected economic rows. The answer table matched Q1, Q6 and Q12.
+- The question feature rejected Delhi and returned 85.716% for the full network. Best-city results used highest margin first. Increasing volume by 10% at unchanged costs produced −₹488,584.77.
+- A 390 × 844 Chrome viewport showed no document-level horizontal overflow. A physical phone was not tested.
+
+The supplied materials have no explicit raw redistribution grant. The public project excludes source data and individual histories. See [methods](docs/METHODS.md) for the aggregation rules.
+
+Run the README stages for local verification. [Per-test evidence](docs/test_results.csv) and the [local browser log](docs/browser_run.txt) cover the local suite.
