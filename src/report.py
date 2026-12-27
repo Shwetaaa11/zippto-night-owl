@@ -78,25 +78,13 @@ def para(y, s, x=42, w=510, size=10.5, step=15, col=muted, b=False):
     return y
 
 
-def start(section, title, sub):
+def start(title, sub):
     global page
     page += 1
-    box(0, 0, W, 8, teal)
-    txt(42, 42, "ZIPPTO    /    NIGHT OWL", 11, teal, True)
-    txt(553, 42, section.upper(), 9, muted, True, True)
-    txt(42, 84, title, 23, navy, True)
-    para(108, sub, size=10)
-    stroke(42, 796, 553, 796)
-    txt(
-        42,
-        814,
-        "ZIP PTO   /   V1.1      +      28 SEP - 22 NOV 2026      +      IST      +      INR".replace(
-            "ZIP PTO", "ZIPPTO"
-        ),
-        8,
-        muted,
-    )
-    txt(553, 814, f"{page:02}", 9, navy, True, True)
+    txt(42, 40, "Zippto Night Owl" if page != 1 else "Zippto Night Owl  |  CFO memo", 10, teal, True)
+    txt(42, 77, title, 22, navy, True)
+    para(101, sub, size=10)
+    txt(553, 811, str(page), 9, muted, right=True)
 
 
 def heading(y, s):
@@ -154,17 +142,16 @@ def memo():
     r = pol.iloc[-1]
     service = csv("promises").set_index("night")
     start(
-        "Decision memo    /    CFO + Head of Growth",
-        "End the waiver. Keep Bengaluru paid.",
-        "28 September to 22 November 2026    /    00:00 to 04:00 IST    /    Eight-week contribution in INR",
+        "Restore the INR 25 night delivery fee",
+        "28 September to 22 November 2026, midnight to 04:00 IST. All amounts in INR.",
     )
     panel(
         130,
-        f"ESTIMATED SAVING    /    INR {r.saving:,.0f} OVER EIGHT WEEKS",
+        f"Estimated savings of INR {r.saving:,.0f} over eight weeks",
         f"At a fee of INR 25 the loss would fall from INR {abs(r.observed):,.0f} to INR {abs(r.paid):,.0f}. The network would still lose INR {abs(r.paid_unit):.2f} per night order. Observed volume averaged {n.n / cal.eligible.sum():.1f} orders per shift against {n.fixed / cal.eligible.sum() / (n.variable_cm / n.n):.1f} needed at the current mix.",
         86,
     )
-    heading(244, "1   /   Bengaluru can cover the shift at INR 25")
+    heading(244, "Contribution by city and fee policy")
     table(
         258,
         ["Market", "Observed", "All paid", "All free", "Paid 95% range"],
@@ -183,23 +170,23 @@ def memo():
     )
     para(
         407,
-        "Scale each city arm’s pre-store contribution per assigned user to the full city, then deduct all shifts once. Assume unchanged capacity and costs, no new spillovers and the same eight-week behaviour including early uptake. 95% ranges resample control users within city, including nonbuyers. Policy changes can move demand outside these ranges.",
+        "Each estimate applies the group’s contribution per assigned customer to the entire city and deducts shift costs once. Assume unchanged capacity and costs, no new spillovers and the same eight-week behaviour including early uptake. 95% ranges resample control users within city, including nonbuyers. Policy changes can move demand outside these ranges.",
         size=9.6,
         step=13,
     )
-    heading(471, "2   /   Mumbai straddles break-even")
+    heading(471, "Where to continue night delivery")
     para(
         492,
         "Keep Bengaluru at INR 25. Run Mumbai at INR 25 for four weeks and continue only if contribution after shift costs is at least zero in each week. In Gurugram and Hyderabad, consolidate only where avoidable costs exceed the contribution lost. Cutting hours while paying the full shift could deepen losses.",
     )
-    heading(573, "3   /   The waiver bought frequency at a loss")
+    heading(573, "Why the extra orders did not cover the fee waiver")
     para(
         594,
-        f"Free delivery raised night orders per assigned user by {freq.lift_pct:.3f}% (change {freq.difference:+.3f}, 95% CI {ci(freq)}) but reduced pre-store night contribution by INR {abs(impact.difference):.2f} per user {ci(impact, 2)}. Lift fell from {weekly.lift_pct.iloc[0]:.1f}% in week 1 to {weekly.lift_pct.iloc[-1]:.2f}% in week 8. This does not establish a permanent effect. All-day evidence is suggestive. Eight weeks limit forecasts. Refund funding is unknown.",
+        f"Free delivery raised night orders per assigned user by {freq.lift_pct:.3f}% (change {freq.difference:+.3f}, 95% CI {ci(freq)}) but reduced pre-store night contribution by INR {abs(impact.difference):.2f} per user {ci(impact, 2)}. Lift fell from {weekly.lift_pct.iloc[0]:.1f}% in week 1 to {weekly.lift_pct.iloc[-1]:.2f}% in week 8. The longer-term effect and the impact on all-day contribution remain uncertain. Refund funding is unknown.",
     )
     panel(
         674,
-        "GUARDRAILS    /    SERVICE AND RETENTION",
+        "Delivery times and repeat orders",
         f"On-time promises allow 15 minutes at night and 10 by day. Within ten minutes, night achieved {service.loc[True, 'within_ten_pct']:.2f}% versus {service.loc[False, 'within_ten_pct']:.2f}% by day. Operations should monitor this gap weekly. Growth should test narrower offers against paid holdouts and measure repeat after withdrawal and total contribution per assigned customer.",
         103,
     )
@@ -208,11 +195,10 @@ def memo():
 
 def audit():
     start(
-        "01    /    Evidence",
-        "From event rows to delivered orders",
-        "Source v1.1   /   3 August - 22 November 2026   /   112 dates, launch at the start of week nine",
+        "Order cleaning and reconciliation",
+        "3 August to 22 November 2026. Night delivery began on 28 September.",
     )
-    heading(148, "Reconciliation in removal order")
+    heading(148, "Rows removed at each step")
     a = au[au.before > au.after]
     table(
         165,
@@ -223,42 +209,34 @@ def audit():
         ],
         [206, 100, 100, 105],
     )
-    heading(344, "Two corrections overlap those rows")
+    heading(344, "Time zones and city names")
     para(
         366,
         f"Of all raw rows, {au.affected.iloc[0]:,} carried Z timestamps and {au.affected.iloc[1]:,} had city labels different from the store dimension. Convert UTC exactly once, keep app times in IST and apply the launch and hour tests only then. The store city agrees with customer and rider geography for non-test events.",
     )
     panel(
         430,
-        "WHY EXACT ROW MATCHING FAILS",
+        "Duplicate order IDs",
         f"An order can reappear with a different city alias or timestamp encoding. Comparing all business fields after normalization explained every repeated ID. Dropping exact copies alone would leave {a.affected.iloc[1]:,} extra rows.",
         84,
     )
-    heading(550, "Refunds belong to their parent")
+    heading(550, "Matching refunds to orders")
     para(
         572,
         f"Strip the terminal -R after event deduplication. Sum absolute credits by original ID before joining. All {a.affected.iloc[-1]:,} credits match delivered parents and agree on customer and store. No linked total exceeds the basket. Refund timestamps can extend beyond the order window. Use the parent date.",
     )
-    heading(654, "Traceability and limitations")
+    heading(654, "Data checks and limitations")
     para(
         675,
         "The build rejects unparseable times, conflicting normalized IDs, broken non-test keys, missing delivery times and impossible amounts. Missing promo codes remain unlabelled. On time includes delivery exactly at the promised minute. The archive contains no independent answer key, store closure log or refund funding split.",
-    )
-    para(
-        765,
-        "Evidence    sql/cleaning.sql   /   outputs/audit.csv   /   outputs/inventory.json",
-        size=9,
-        col=teal,
-        b=True,
     )
     finish()
 
 
 def economics():
     start(
-        "02    /    Economics",
-        "The store schedule turns margin negative",
-        "Observed since launch   /   All amounts in INR   /   Gross baskets and earned revenue serve different purposes",
+        "Contribution per delivery",
+        "Day and night deliveries since launch. Amounts in INR.",
     )
     metrics = [
         ("Delivered orders", lambda x: x.n),
@@ -286,7 +264,7 @@ def economics():
         [215, 148, 148],
         19.5,
     )
-    heading(465, "Night contribution bridge per order")
+    heading(465, "Night revenue and costs per order")
     vals = (
         np.array(
             [
@@ -322,25 +300,17 @@ def economics():
         prev = limit
     panel(
         643,
-        "ACCOUNTING CHOICE",
+        "How refunds affect margin",
         f"The cost sheet defines revenue as 22% of (gross GMV less discount) plus fees. Refunds reduce net GMV separately. If refunded goods also reverse 22% margin, night CM falls to INR {(n.cm - 0.22 * n.refunded) / n.n:.2f} per order and day CM to INR {(d.cm - 0.22 * d.refunded) / d.n:.2f}. Full refunds give {(n.cm - n.refunded) / n.n:.2f} and {(d.cm - d.refunded) / d.n:.2f}.",
         100,
-    )
-    para(
-        767,
-        "Costs    cost_sheet.json   /   cost_rider_by_hour.csv   /   sql/economics.sql",
-        size=9,
-        col=teal,
-        b=True,
     )
     finish()
 
 
 def geography():
     start(
-        "03    /    Operations",
-        "Observed gaps before changing the fee",
-        "Full post-launch schedule   /   Order-weighted unit costs   /   Break-even assumes current mix",
+        "Night costs by city and hour",
+        "Unit costs are weighted by orders. Break-even assumes the current order mix.",
     )
     table(
         139,
@@ -391,11 +361,11 @@ def geography():
     )
     panel(
         568,
-        "THE FULL CALENDAR",
+        "Store operating costs",
         f"{cal.store_id.nunique()} enabled stores x 56 dates = {cal.eligible.sum():,.0f} scheduled nights, including {cal['empty'].sum():.0f} with no orders. Spread each shift equally over that store's deliveries. A zero-order expense would stay on the calendar and split evenly by hour and arm for display. These shares are accounting allocations.",
         103,
     )
-    heading(708, "Commercial test at the observed fee mix")
+    heading(708, "Higher demand and lower rider costs")
     z = scenario(cities, volume=10, rider=-5)
     para(
         729,
@@ -406,13 +376,12 @@ def geography():
 
 def experiment():
     start(
-        "04    /    Experiment",
-        "More orders, less contribution per user",
-        "Free night delivery versus paid control   /   Customer-level intention to treat   /   Eight-week totals",
+        "The free-delivery experiment",
+        "Eight-week results for all assigned customers, including those who placed no orders.",
     )
     panel(
         138,
-        "PRIMARY OUTCOME",
+        "Night orders per assigned customer",
         f"Frequency rose {freq.lift_pct:.3f}% relative to control. The estimated change is {freq.difference:+.4f} orders per user {ci(freq, 4)}. A second check with 2,000 within-arm user bootstrap draws gives [{diag.bootstrap_low:.4f}, {diag.bootstrap_high:.4f}].",
         78,
     )
@@ -439,12 +408,12 @@ def experiment():
         size=10,
         step=14,
     )
-    heading(583, "What changed commercially")
+    heading(583, "Contribution after the waiver")
     para(
         605,
         f"The conversion interval includes zero. Higher frequency did not cover forgone fees. The all-day pre-store result changed by INR {e.difference.iloc[8]:+.2f} per user {ci(e.iloc[8], 2)}. This is suggestive (p = {e.p.iloc[8]:.3f}). Of these two CM measures, only night pre-store CM clears 0.005 across ten outcomes (p = {impact.p:.1e}). Allocations cannot identify cash savings.",
     )
-    heading(687, "Assignment integrity")
+    heading(687, "Assignment and balance checks")
     para(
         709,
         f"{freq.n_control:,} control and {freq.n_free:,} free customers include {int(diag.zero_post):,} with no post orders. Against a 50/50 split, p = {diag.srm_p:.3f}. Largest absolute baseline standardized difference {diag.max_abs_smd:.3f}. Tenure differs slightly (p = {tenure.p:.3f}, SMD {tenure.smd:.3f}). Balance cannot prove randomization. Night fees match assignment at INR 25 versus 0.",
@@ -455,9 +424,8 @@ def experiment():
 
 def customers():
     start(
-        "05    /    Persistence",
-        "The early boost faded by week eight",
-        "Change in weekly night orders per assigned customer   /   Bars show pointwise 95% intervals",
+        "Weekly demand and daytime orders",
+        "Weekly change in night orders per assigned customer. Bars show pointwise 95% intervals.",
     )
     base = 315
     for v in [-0.01, 0, 0.01, 0.02, 0.03, 0.04]:
@@ -473,7 +441,7 @@ def customers():
         txt(x - 8, 373, f"W{r.wk}", 9, navy, True)
     panel(
         395,
-        "SAME USERS, TWO HALF-PERIODS",
+        "Weeks 5 to 8 compared with weeks 1 to 4",
         f"Compute each user's mean weekly volume in weeks 5-8 minus weeks 1-4. Compare those changes between arms. The gap shrank by {abs(drift.difference):.4f} orders per user per week, 95% interval {ci(drift, 4)}. This measures fading over the test. It cannot establish why.",
         91,
     )
@@ -515,9 +483,8 @@ def customers():
 
 def demand():
     start(
-        "06    /    Planning",
-        "Four weeks under the existing policy",
-        "23 November - 20 December 2026   /   Night deliveries   /   City forecasts add to the network point forecast",
+        "Four-week night demand forecast",
+        "23 November to 20 December 2026, assuming no change to delivery fees or service.",
     )
     best = score.iloc[0]
     history = csv("history").query("city=='Network'")
@@ -526,7 +493,7 @@ def demand():
     total = (predicted * cost.per_order - cost.cost / 2).sum()
     panel(
         135,
-        f"{network.prediction.sum():,.0f} DELIVERIES   /   {best.model.upper()} BASELINE",
+        f"{network.prediction.sum():,.0f} deliveries using the {best.model.lower()} baseline",
         f"At each city's observed pre-store margin and half the eight-week operating expense, this implies INR {total:,.0f} contribution. Ending the waiver would change these assumptions. Reforecast after any policy change.",
         79,
     )
@@ -566,9 +533,9 @@ def demand():
                 1.7,
             )
     for x, label, color in [
-        (78, "28 Sep   /   observed", navy),
-        (238, "26 Oct   /   backtest", gold),
-        (397, "23 Nov   /   forecast", teal),
+        (78, "28 Sep observed", navy),
+        (238, "26 Oct backtest", gold),
+        (397, "23 Nov forecast", teal),
     ]:
         txt(x, 401, label, 9, color, True)
     table(
@@ -591,7 +558,7 @@ def demand():
     )
     para(
         734,
-        "City outlook    /    "
+        "City totals     "
         + "     ".join(f"{k} {v:,.0f}" for k, v in predicted.items()),
         size=9.6,
         col=teal,
@@ -602,11 +569,10 @@ def demand():
 
 def guide():
     start(
-        "07    /    Review",
-        "Reproduce the decision",
-        "Evidence map   /   Code paths are relative to the repository root",
+        "Methods and verification",
+        "Run the analysis from the project directory.",
     )
-    heading(150, "Dashboard review path")
+    heading(150, "Reading the dashboard")
     para(
         173,
         "Overview starts at Night. Switch from Bengaluru to Hyderabad and drill to an enabled store. In Unit economics check how the per-order fixed expense changes. Clear partial-hour and arm filters when evaluating whole shifts. The Experiment lab always retains both randomized groups.",
@@ -617,11 +583,11 @@ def guide():
     )
     panel(
         335,
-        "AI JUDGMENT   /   A REAL FAILED ASSUMPTION",
-        "The initial memo used the mixed fee policy to judge cities. An AI audit flagged this. A raw-file replay confirmed that Bengaluru changes sign with paid behaviour. The revised decision uses city arm means including zero buyers and charges the full schedule. See AI_USAGE_LOG.md.",
+        "AI judgment and the Bengaluru estimate",
+        "The initial memo used the mixed fee policy to judge cities. Claude flagged the issue. Codex checked the raw data and found that Bengaluru covers its costs under paid delivery. The revised decision uses city arm means including zero buyers and charges the full schedule. See AI_USAGE_LOG.md.",
         100,
     )
-    heading(476, "Two implementations with shared assumptions")
+    heading(476, "Checking SQL against Python")
     para(
         498,
         "Run python -m src.ingestion, then src.build, src.experiment, src.forecast and src.report as separate modules. Run python -m pytest -q. The build reads raw CSVs through DuckDB and again with pandas. The second path uses explicit time offsets, parent keys and enabled-store counts. It checks unrounded answers before export.",
@@ -630,10 +596,10 @@ def guide():
         586,
         "The following pages reproduce all 12 queries. Run each against data/processed/night.duckdb after building. The CSV and JSON include the question, window, unit, pandas result and status. Agreement between implementations cannot resolve ambiguity in an external grading key.",
     )
-    heading(675, "Boundaries")
+    heading(675, "Scope and limitations")
     para(
         698,
-        "Only aggregate results are packaged for publication. No individual histories, sign-in credentials or source files are required by the public app. Verify public access separately before submitting. No conclusion here assumes repeat behavior after the experiment ends.",
+        "Only aggregate results are packaged for publication. No individual histories, sign-in credentials or source files are required by the public app. The data cannot establish whether customers continued ordering after the experiment.",
     )
     finish()
 
@@ -644,9 +610,8 @@ def appendix():
         ("economics", "Store costs and contribution"),
     ]:
         start(
-            "Appendix    /    Step 0",
             label,
-            f"sql/{source}.sql   /   Use a fresh DuckDB session at the project root. Run cleaning, then economics, then Q1-Q12.",
+            f"sql/{source}.sql. Run cleaning, then economics in the same DuckDB session before running Q1 to Q12.",
         )
         y = 148
         for row in Path(f"sql/{source}.sql").read_text().splitlines():
@@ -657,9 +622,8 @@ def appendix():
         finish()
     for i, j in [(0, 4), (4, 8), (8, 12)]:
         start(
-            f"Appendix    /    Q{i + 1:02} - Q{j:02}",
-            "Official answers and SQL",
-            "INR unless labelled   /   orders is the cleaned delivery table produced in Step 0. All answers checked in pandas.",
+            f"Business questions {i + 1} to {j} and SQL",
+            "The orders table contains cleaned deliveries. Amounts are in INR unless specified.",
         )
         y = 144
         for r in ans.iloc[i:j].itertuples():
@@ -695,7 +659,7 @@ def appendix():
             p = csv("promises").set_index("night")
             panel(
                 665,
-                "SERVICE CHECK   /   A DIFFERENT THRESHOLD CHANGES THE STORY",
+                "Comparing deliveries against the same time limit",
                 f"Night promises allow {p.loc[True, 'promised_minutes']:.0f} minutes and daytime promises allow {p.loc[False, 'promised_minutes']:.0f}. Only {p.loc[True, 'within_ten_pct']:.2f}% of night deliveries take at most ten minutes, against {p.loc[False, 'within_ten_pct']:.2f}% by day. Q5 measures promise adherence. The higher night percentage does not mean faster delivery.",
                 105,
             )
@@ -703,14 +667,14 @@ def appendix():
             overlap = csv("overlap").iloc[0]
             panel(
                 610,
-                "HOW TO READ THE COUNTS",
+                "Date ranges and corrections",
                 f"Q1 covers 16 weeks. Q2 to Q9 and Q12 use the last eight weeks. Corrections overlap removals. For example, {overlap.both_city_and_utc:,.0f} raw rows need both city and clock normalization. Night orders start at midnight and exclude 04:00 IST.",
                 96,
             )
         if i == 8:
             panel(
                 660,
-                "TWO DENOMINATORS",
+                "Night buyers and assigned customers",
                 f"Q8 conditions on customers with a night purchase. Q12 includes all assigned customers, including {diag.zero_night:,.0f} who made no night purchase. In Q12 the night and launch tests stay inside the join to retain those customers.",
                 90,
             )
@@ -729,7 +693,8 @@ def render(memo_only=False):
         "Zippto Night Owl | "
         + ("CFO decision memo" if memo_only else "Profitability and growth")
     )
-    c.setAuthor("Night Owl Analytics")
+    c.setAuthor("")
+    c.setCreator("")
     memo()
     if not memo_only:
         for fn in [
