@@ -9,17 +9,15 @@ import streamlit as st
 from src.metrics import OUT, capacity, csv, cube, repeat, scenario, scope, summarize
 from src.qa import SAMPLES, ask
 
-st.set_page_config(page_title="Night Owl | Zippto", layout="wide", page_icon="🌙")
+st.set_page_config(page_title="Night Owl | Zippto", layout="wide")
 navy, teal, red, amber = "#113452", "#008578", "#BB414C", "#B56B08"
 st.markdown(
     """<style>
 .block-container{padding-top:4.1rem;max-width:1450px}
 [data-testid="stMetric"]{background:white;border:1px solid #dbe5ee;border-radius:12px;padding:13px 16px}
 [data-testid="stMetricValue"]{font-size:clamp(1.15rem,2vw,1.8rem);font-weight:650}
-.hero{background:#0E2C48;color:#fff;padding:21px 26px;border-radius:15px;margin-bottom:5px}
-.hero small{color:#7FE0CD;font-weight:700;letter-spacing:2px}
-.hero h1{color:white;font-size:1.9rem;letter-spacing:-.4px;padding:.35rem 0}
-.hero div{font-size:.92rem;color:#e1edf7}
+.hero{border-bottom:1px solid #d5e1e8;margin-bottom:.5rem}
+.hero h1{color:#102e49;font-size:1.85rem;letter-spacing:-.3px;padding:0 0 .75rem}
 h3{font-size:1.15rem!important} [data-testid="stSidebar"] h2{color:#0a615c}
 @media(max-width:650px){.hero h1{font-size:1.4rem}.block-container{padding:3.6rem 1rem}}
 </style>""",
@@ -198,23 +196,13 @@ pages = [
     "Ask the data",
 ]
 with st.sidebar:
-    st.markdown("## ◒  Night Owl")
-    st.caption("ZIPPTO  /  OPERATING REVIEW")
+    st.markdown("## Zippto Night Owl")
     page = st.radio("Workspace", pages, label_visibility="collapsed")
     st.divider()
     st.caption("28 Sep – 22 Nov 2026 · IST  \nDelivered orders · INR")
 idx = pages.index(page)
-subtitles = [
-    "Track delivery performance and the margin left after store costs.",
-    "Separate order economics from the cost of keeping stores open.",
-    "Compare all assigned customers, including those who never ordered.",
-    "Separate buyer selection from the effect of the fee waiver.",
-    "Plan the next 28 nights under an unchanged service policy.",
-    "Trace each result to the source files and executable SQL.",
-    "Explore the verified launch results with a limited question set.",
-]
 st.markdown(
-    f'<section class="hero"><small>ZIPPTO &nbsp; / &nbsp; NIGHT OWL &nbsp; • &nbsp; 0{idx + 1}</small><h1>{page}</h1><div>{subtitles[idx]}</div></section>',
+    f'<section class="hero"><h1>{page}</h1></section>',
     unsafe_allow_html=True,
 )
 if idx < 2:
@@ -301,7 +289,7 @@ if idx < 2:
         itt = read("effects")
         policy = read("city_policy").iloc[-1]
         st.info(
-            f"Network decision · End the blanket waiver. At ₹25, estimated eight-week savings are {money(policy.saving)}, leaving {money(policy.paid)}. Night CM is {money(night.cm / night.n)} per order. Free delivery raised frequency {itt.lift_pct.iloc[0]:.1f}% but reduced pre-store CM by ₹{abs(itt.difference.iloc[3]):.2f} per assigned user."
+            f"Charging ₹25 across the network could save {money(policy.saving)} over eight weeks. Estimated contribution would still be {money(policy.paid)}. Observed night contribution was {money(night.cm / night.n)} per order. Free delivery raised frequency {itt.lift_pct.iloc[0]:.1f}% but reduced pre-store CM by ₹{abs(itt.difference.iloc[3]):.2f} per assigned user."
         )
         trends = summarize(x, ["wk", "night"])
         a, b = st.columns(2)
@@ -327,7 +315,7 @@ if idx < 2:
         st.subheader("Delivery comparison")
         promises = read("promises").set_index("night")
         st.caption(
-            f"Network context · Night promises allow {promises.loc[True, 'promised_minutes']:.0f} minutes. Within 10 minutes, {promises.loc[True, 'within_ten_pct']:.2f}% of night orders arrived versus {promises.loc[False, 'within_ten_pct']:.2f}% by day."
+            f"The night delivery target allows {promises.loc[True, 'promised_minutes']:.0f} minutes. Within 10 minutes, {promises.loc[True, 'within_ten_pct']:.2f}% of night orders arrived versus {promises.loc[False, 'within_ten_pct']:.2f}% by day."
         )
         table(
             by_time[
@@ -343,10 +331,10 @@ if idx < 2:
                 ]
             ]
         )
-        st.subheader("Cities · lowest unit margin first")
+        st.subheader("Cities by contribution per order")
         table(group[["city", "n", "net_gmv", "aov", "cm", "unit_cm", "cm_pct"]])
         st.caption(
-            "Repeat counts customers with two or more deliveries within the selected scope. Select Night for the official night repeat metric."
+            "Repeat rate counts buyers with at least two deliveries in this selection."
         )
     else:
         cards(
@@ -358,7 +346,7 @@ if idx < 2:
         )
         a, b = st.columns(2)
         with a:
-            st.subheader("Bridge per delivery · ₹")
+            st.subheader("Revenue and costs per delivery (₹)")
             chart(
                 go.Figure(
                     go.Waterfall(
@@ -420,9 +408,9 @@ if idx < 2:
             st.caption(
                 "Week or arm selections use hour bands to avoid single-order cells. Store cost is allocated across the full store-night before filtering."
             )
-        st.subheader("What if everyone paid ₹25? · Full network")
+        st.subheader("What if everyone paid ₹25?")
         st.caption(
-            "All cities and eight weeks, independent of sidebar selections. We scale each arm’s contribution per assigned customer to its city population and deduct the full schedule once. Demand follows each arm including early behaviour. Capacity, costs and spillovers are assumed unchanged."
+            "This estimate covers all cities and eight weeks regardless of the filters. We scale each arm’s contribution per assigned customer to its city population and deduct the full schedule once. Demand follows each arm including early behaviour. Capacity, costs and spillovers are assumed unchanged."
         )
         policy = read("city_policy")
         table(
@@ -448,7 +436,7 @@ if idx < 2:
             "city_policy.csv",
             "text/csv",
         )
-        st.subheader("Store detail · allocated P&L")
+        st.subheader("Store detail and allocated costs")
         table(summarize(x, "store_id").sort_values("unit_cm"))
         st.subheader("Night break-even · whole store-nights")
         st.caption(
@@ -708,7 +696,7 @@ elif idx == 5:
         table(read("metrics"))
 else:
     st.caption(
-        "Deterministic question matching · network since launch · no external AI service"
+        "Choose a question or type a supported phrase. Answers use network totals since launch and fixed queries."
     )
     sample = st.selectbox("Supported questions", SAMPLES)
     typed = st.text_input("Or ask in your own words", max_chars=180)
