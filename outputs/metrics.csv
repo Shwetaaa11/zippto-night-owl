@@ -1,0 +1,28 @@
+metric,definition,formula,numerator,denominator,filter,grain,window,nulls,source,limitation
+Delivered,Customer deliveries,count ID,unique deliveries,1,non-test delivered,order,16 weeks,fail on key,events,excludes cancelled
+Gross GMV,Full basket value,sum gmv,gmv,1,delivered,order,post,fail,orders,before promos
+Refunds,Value returned,sum linked negatives reversed,refunded,1,delivered parent,order,post,absent is zero,refunds,observed file only
+Net GMV,Retained basket value,gross less refund,net_gmv,1,delivered,city,post,absent refund zero,orders,excludes fees
+Discount,Recorded promo value,sum discount,discount,1,delivered,order,post,empty code allowed,orders,no funder field
+Fees,Delivery receipts,sum delivery_fee,delivery_fee,1,delivered,order,post,zero retained,orders,no other revenue
+Revenue,Goods margin plus fee,0.22*(gmv-discount)+fee,revenue,1,delivered,order,post,fail,orders and cost_sheet,refunds separate under note
+Rider,Delivery cost,hourly lookup,rider,1,delivered,order,post,fail,rates,local hour
+Pack,Packaging cost,7 per order,pack,1,delivered,order,post,fail,cost_sheet,constant
+Store expense,Operating cost,2300 per enabled date,expense,1,night enabled,store-date,post,zero activity retained,calendar,no closure flags
+Variable CM,Pre-store result,revenue-rider-pack,variable_cm,1,delivered,order,post,fail,orders,excludes fixed
+CM,Contribution,variable CM less schedule,cm,1,full calendar,scope,post,empty dates retained,pnl,excludes corporate overhead
+CM per order,Unit contribution,CM/n,cm,n,selected scope,scope,post,undefined at zero,pnl,filtered costs allocated
+CM %,Share of earned revenue,100*CM/revenue,100*cm,revenue,selected scope,scope,post,undefined at zero,pnl,not GMV margin
+Night share,Night mix,100*night/n,100*night orders,n,delivered,scope,post,undefined at zero,orders,IST start inclusive
+AOV,Mean gross basket,gmv/n,gmv,n,delivered,period,post,undefined at zero,orders,order weighted
+On time %,Promise adherence,100*timely/timed,100*within promise,timed orders,delivered,period,post,fail if missing in release,orders,promises differ
+Refund %,Value returned,100*refund/gmv,100*linked refunds,gmv,delivered,period,post,undefined at zero,orders,not incidence
+Repeat %,Two plus deliveries,100*repeaters/buyers,100*repeaters,unique buyers,night for Q8,customer,post,undefined at zero,buyers,conditional on purchase
+Conversion %,Any night order,100*buyers/assigned,100*night buyers,assigned,by arm,customer,post,zero if inactive,users,assignment not exposure
+Frequency,Night orders per assigned user,night deliveries/assigned,night orders,assigned,by arm,customer,post,zero if inactive,users,ITT
+CM per user,Commercial ITT,variable CM/assigned,variable_cm,assigned,night by arm,customer,post,zero if inactive,users,common schedule
+Lift %,Relative assignment effect,100*(free-control)/control,100*difference,control,assigned,arm,post,omit nonpositive base,effects,unstable near zero
+Break-even,Orders per eligible date,2300/unit variable CM,scheduled unit cost,pre-store CM/order,enabled,store-night,post,undefined if nonpositive,calendar and orders,stable mix
+Day spillover,Day orders per user,day orders/assigned,day deliveries,assigned,by arm,customer,post,zeros included,users,secondary
+Forecast,Expected night demand,sum city predictions,predicted counts,1,enabled,city-day,next 28 days,no missing dates,calendar,policy held
+WAPE,Weighted absolute error,100*sum abs error/sum actual,100*absolute errors,actual volume,rolling test,city or network,28 days each,undefined at zero,backtest,overlapping folds

@@ -1,0 +1,168 @@
+[
+  {
+    "file": "cost_rider_by_hour.csv",
+    "bytes": 208,
+    "rows": 24,
+    "fields": {
+      "hour": {
+        "type": "BIGINT",
+        "missing": 0
+      },
+      "rider_cost_per_order": {
+        "type": "DOUBLE",
+        "missing": 0
+      }
+    }
+  },
+  {
+    "file": "cost_sheet.json",
+    "bytes": 324
+  },
+  {
+    "file": "customers.csv",
+    "bytes": 1172579,
+    "rows": 42000,
+    "fields": {
+      "customer_id": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "city": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "signup_date": {
+        "type": "DATE",
+        "missing": 0
+      }
+    }
+  },
+  {
+    "file": "experiment_assignment.csv",
+    "bytes": 1260629,
+    "rows": 42000,
+    "fields": {
+      "customer_id": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "experiment_group": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "assigned_at": {
+        "type": "DATE",
+        "missing": 0
+      }
+    }
+  },
+  {
+    "file": "orders.csv",
+    "bytes": 36922116,
+    "rows": 340249,
+    "fields": {
+      "order_id": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "customer_id": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "store_id": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "rider_id": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "city": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "created_at": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "source_system": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "status": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "gmv": {
+        "type": "DECIMAL(14,2)",
+        "missing": 0
+      },
+      "discount": {
+        "type": "DECIMAL(14,2)",
+        "missing": 0
+      },
+      "delivery_fee": {
+        "type": "DECIMAL(14,2)",
+        "missing": 0
+      },
+      "promo_code": {
+        "type": "VARCHAR",
+        "missing": 280899
+      },
+      "promised_minutes": {
+        "type": "BIGINT",
+        "missing": 0
+      },
+      "delivered_minutes": {
+        "type": "DOUBLE",
+        "missing": 18921
+      },
+      "is_test": {
+        "type": "BOOLEAN",
+        "missing": 0
+      }
+    }
+  },
+  {
+    "file": "questions.md",
+    "bytes": 1811
+  },
+  {
+    "file": "README.md",
+    "bytes": 810
+  },
+  {
+    "file": "riders.csv",
+    "bytes": 4094,
+    "rows": 240,
+    "fields": {
+      "rider_id": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "city": {
+        "type": "VARCHAR",
+        "missing": 0
+      }
+    }
+  },
+  {
+    "file": "stores.csv",
+    "bytes": 628,
+    "rows": 28,
+    "fields": {
+      "store_id": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "city": {
+        "type": "VARCHAR",
+        "missing": 0
+      },
+      "night_enabled": {
+        "type": "BOOLEAN",
+        "missing": 0
+      }
+    }
+  }
+]

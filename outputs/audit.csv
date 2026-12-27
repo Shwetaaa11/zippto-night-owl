@@ -1,0 +1,22 @@
+issue,detection,affected,before,after,action,reason,effect,status
+UTC stamps,Z suffix,102224,340249,340249,Convert once,Local clock,Changes date/hour,PASS
+City spellings,Raw city differs from store,102359,340249,340249,Use store city,One verified geography,Regroups GMV,PASS
+Exact copies,All fields identical,1133,340249,339116,Remove repeats,Repeated events,Prevents duplicate sales,PASS
+Other repeated IDs,Same ID after exact copies,2569,339116,336547,Keep earliest line after agreement check,Representational changes only,Avoid inflated amounts,PASS
+Test events,is_test,900,336547,335647,Separate,QA traffic,Excluded from order counts,PASS
+Cancelled,status='CANCELLED' and not is_test,8661,335647,326986,Separate,No delivery,Excluded from order counts,PASS
+Refund records,status='REFUNDED' and not is_test,10005,326986,316981,Separate,Value linked to original,Excluded from order counts,PASS
+Conflicting canonical IDs,SELECT count(*)-(SELECT count(*) FROM events) FROM (SELECT DISTINCT * EXCLUDE(line_no) FROM normalized),0,340249,340249,Fail build if present,Integrity check,No changes,PASS
+Bad timestamps or city,SELECT count(*) FROM normalized WHERE ist IS NULL OR city IS NULL,0,340249,340249,Fail build if present,Integrity check,No changes,PASS
+Unknown stamp convention,"SELECT count(*) FROM raw WHERE source_system IS NULL OR source_system NOT IN ('app','legacy_pos') OR ends_with(created_at,'Z')<>(source_system='legacy_pos')",0,340249,340249,Fail build if present,Integrity check,No changes,PASS
+Missing fields or unknown status,"SELECT count(*) FROM events WHERE status IS NULL OR is_test IS NULL OR status NOT IN ('DELIVERED','CANCELLED','REFUNDED') OR order_id IS NULL OR gmv IS NULL OR discount IS NULL OR delivery_fee IS NULL",0,336547,336547,Fail build if present,Integrity check,No changes,PASS
+Non-test orphans or geography mismatch,"SELECT count(*) FROM events e LEFT JOIN riders r USING(rider_id)
+    LEFT JOIN customers c USING(customer_id) WHERE NOT is_test AND (e.city IS DISTINCT FROM r.city OR e.city IS DISTINCT FROM c.city)",0,335647,335647,Fail build if present,Integrity check,No changes,PASS
+Refund linkage,"SELECT count(*) FROM events r LEFT JOIN orders o ON regexp_replace(r.order_id,'-R$','')=o.order_id WHERE r.status='REFUNDED' AND (o.order_id IS NULL OR o.customer_id<>r.customer_id OR o.store_id<>r.store_id OR r.gmv>=0 OR NOT ends_with(r.order_id,'-R'))",0,10005,10005,Fail build if present,Integrity check,No changes,PASS
+Amounts,SELECT count(*) FROM orders WHERE gmv<=0 OR refunded>gmv OR discount<0 OR discount>gmv OR delivery_fee<0 OR rider IS NULL,0,316981,316981,Fail build if present,Integrity check,No changes,PASS
+Missing or implausible duration,SELECT count(*) FROM orders WHERE on_time IS NULL OR promised_minutes<=0 OR delivered_minutes<=0 OR delivered_minutes>1440,0,316981,316981,Fail build if present,Integrity check,No changes,PASS
+Assignment coverage,"SELECT count(*) FROM customers FULL JOIN assignments USING(customer_id) WHERE city IS NULL OR experiment_group IS NULL OR experiment_group NOT IN ('control','free_delivery') OR assigned_at IS DISTINCT FROM DATE '2026-09-28'",0,42000,42000,Fail build if present,Integrity check,No changes,PASS
+Outside service window,SELECT count(*) FROM orders JOIN stores USING(store_id) WHERE (night AND (NOT post OR NOT night_enabled)) OR dt NOT BETWEEN '2026-08-03' AND '2026-11-22',0,316981,316981,Fail build if present,Integrity check,No changes,PASS
+Missing rider hours,SELECT 24-count(*) FROM rates WHERE hour BETWEEN 0 AND 23,0,24,24,Fail build if present,Integrity check,No changes,PASS
+Missing store dates,SELECT (SELECT count(*) FROM stores WHERE night_enabled)*56-count(*) FROM calendar,0,896,896,Fail build if present,Integrity check,No changes,PASS
+Night fee crossover,SELECT count(*) FROM orders WHERE night AND delivery_fee<>CASE WHEN arm='control' THEN 25 ELSE 0 END,0,29343,29343,Fail build if present,Integrity check,No changes,PASS
